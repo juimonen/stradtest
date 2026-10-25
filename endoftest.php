@@ -1,157 +1,125 @@
 <?php
-if (isset($_POST['submit1']) || isset($_POST['submit2'])) {
+// Saves the answers of a listening test and shows its thank you page.
+//
+// The ranking and the sample notes go to listening_answers together with
+// every other field of the test's pages as JSON. The fields listed in
+// "unlinkedFields" of the config go to listening_feedback instead, with
+// nothing that links them to the answers.
 
-    $config = parse_ini_file('../../stradtest_config.ini');
-    $connection = mysqli_connect('localhost', $config['username'], $config['password'], $config['dbname']);
+require __DIR__ . '/loadtest.php';
 
-    if (mysqli_connect_errno()) {
-        die("Connection failed: " . mysqli_connect_error());
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    die("Nothing to save");
+}
+
+$testName = isset($_POST['test']) ? $_POST['test'] : '';
+$test = load_test($testName);
+
+$violinNames = [];
+foreach ($test['samples'] as $sample) {
+    $violinNames[$sample['id']] = $sample['name'];
+}
+
+// Ranking from worst to best, only ids of this test
+$ranking = [];
+$posted = isset($_POST['ranking']) && is_string($_POST['ranking']) ? explode(",", $_POST['ranking']) : [];
+foreach ($posted as $id) {
+    $id = trim($id);
+    if (isset($violinNames[$id])) {
+        $ranking[] = $id;
     }
+}
 
-    // Numeric fields
-    $age                   = isset($_POST['age'])                   ? (int) $_POST['age']                   : 0;
-    $yearsOfTraining       = isset($_POST['yearsOfTraining'])       ? (int) $_POST['yearsOfTraining']       : 0;
-    $weeklyHoursOfTraining = isset($_POST['weeklyHoursOfTraining']) ? (int) $_POST['weeklyHoursOfTraining'] : 0;
-    $secondsTaken          = isset($_POST['secondsTaken'])          ? (int) $_POST['secondsTaken']          : 0;
-    $professionalMusician  = isset($_POST['professionalMusician'])  ? (int) $_POST['professionalMusician']  : 0;
+// Sample notes, keyed by sample id
+$postedNotes = isset($_POST['notes']) && is_array($_POST['notes']) ? $_POST['notes'] : [];
+$notes = [];
+foreach ($violinNames as $id => $name) {
+    $notes[$id] = isset($postedNotes[$id]) && is_string($postedNotes[$id]) ? $postedNotes[$id] : '';
+}
 
-    $musicologistTheorist  = isset($_POST['musicologistTheorist']) ? 1 : 0;
-    $musicTeacher          = isset($_POST['musicTeacher'])         ? 1 : 0;
-    $instrumentTeacher     = isset($_POST['instrumentTeacher'])    ? 1 : 0;
-    $producer              = isset($_POST['producer'])             ? 1 : 0;
-    $none                  = isset($_POST['none'])                 ? 1 : 0;
+$secondsTaken = isset($_POST['secondsTaken']) ? (int) $_POST['secondsTaken'] : 0;
 
-    // String fields
-    $instrumentTraining = isset($_POST['instrumentTraining']) ? $_POST['instrumentTraining'] : '';
-    $instrumentsPlayed  = isset($_POST['instrumentsPlayed'])  ? $_POST['instrumentsPlayed']  : '';
-    $comments           = isset($_POST['comments'])           ? $_POST['comments']           : '';
-    $results1           = isset($_POST['results1'])           ? $_POST['results1']           : '';
-    $freeComments       = isset($_POST['freeComments'])       ? $_POST['freeComments']       : '';
-
-    $tf1text  = isset($_POST['tf1textname'])  ? $_POST['tf1textname']  : '';
-    $tf2text  = isset($_POST['tf2textname'])  ? $_POST['tf2textname']  : '';
-    $tf3text  = isset($_POST['tf3textname'])  ? $_POST['tf3textname']  : '';
-    $tf4text  = isset($_POST['tf4textname'])  ? $_POST['tf4textname']  : '';
-    $tf5text  = isset($_POST['tf5textname'])  ? $_POST['tf5textname']  : '';
-    $tf6text  = isset($_POST['tf6textname'])  ? $_POST['tf6textname']  : '';
-    $tf7text  = isset($_POST['tf7textname'])  ? $_POST['tf7textname']  : '';
-    $tf8text  = isset($_POST['tf8textname'])  ? $_POST['tf8textname']  : '';
-    $tf9text  = isset($_POST['tf9textname'])  ? $_POST['tf9textname']  : '';
-    $tf10text = isset($_POST['tf10textname']) ? $_POST['tf10textname'] : '';
-    $tf11text = isset($_POST['tf11textname']) ? $_POST['tf11textname'] : '';
-    $tf12text = isset($_POST['tf12textname']) ? $_POST['tf12textname'] : '';
-    $tf13text = isset($_POST['tf13textname']) ? $_POST['tf13textname'] : '';
-    $tf14text = isset($_POST['tf14textname']) ? $_POST['tf14textname'] : '';
-
-    // --- Insert 1: main answers table ---
-    $stmt = mysqli_prepare($connection,
-        "INSERT INTO answers_stradtest (
-            answer_age,
-            answer_instrumentTraining,
-            answer_instrumentsPlayed,
-            answer_yearsOfTraining,
-            answer_weeklyHoursOfTraining,
-            answer_professionalMusician,
-            answer_musicologistTheorist,
-            answer_musicTeacher,
-            answer_instrumentTeacher,
-            answer_producer,
-            answer_none,
-            answer_comments,
-            answer_results1,
-            D00comments, D01comments, D02comments, D03comments,
-            D04comments, D05comments, D06comments, D07comments,
-            D08comments, D09comments, D10comments, D11comments,
-            D12comments, D13comments,
-            answer_secondsTaken
-        ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
-    );
-
-    if (!$stmt) {
-        die("Prepare failed: " . mysqli_error($connection));
+// Everything else the test's pages asked
+$unlinkedNames = isset($test['unlinkedFields']) ? $test['unlinkedFields'] : [];
+$form = [];
+$unlinked = [];
+foreach ($_POST as $key => $value) {
+    if (in_array($key, ['test', 'ranking', 'notes', 'secondsTaken'], true)) {
+        continue;
     }
-
-    // 28 params: i,s,s,i,i,i,i,i,i,i,i,s,s,s*14,i
-    mysqli_stmt_bind_param(
-        $stmt,
-        'issiiiiiiiissssssssssssssssi',
-        $age,
-        $instrumentTraining,
-        $instrumentsPlayed,
-        $yearsOfTraining,
-        $weeklyHoursOfTraining,
-        $professionalMusician,
-        $musicologistTheorist,
-        $musicTeacher,
-        $instrumentTeacher,
-        $producer,
-        $none,
-        $comments,
-        $results1,
-        $tf1text,  $tf2text,  $tf3text,  $tf4text,
-        $tf5text,  $tf6text,  $tf7text,  $tf8text,
-        $tf9text,  $tf10text, $tf11text, $tf12text,
-        $tf13text, $tf14text,
-        $secondsTaken
-    );
-
-    if (!mysqli_stmt_execute($stmt)) {
-        echo 'Error in insert: ', mysqli_stmt_error($stmt);
+    if (in_array($key, $unlinkedNames, true)) {
+        // Empty ones are skipped: a feedback row for every answer would let
+        // the rows be matched up by their order.
+        if (is_array($value) ? $value : trim($value) !== '') {
+            $unlinked[$key] = $value;
+        }
+    } else {
+        $form[$key] = $value;
     }
-    mysqli_stmt_close($stmt);
+}
 
-    // --- Insert 2: free comments table ---
+$rankingText = implode(",", $ranking);
+$notesJson   = json_encode($notes, JSON_UNESCAPED_UNICODE);
+$formJson    = json_encode((object) $form, JSON_UNESCAPED_UNICODE);
+
+$config = parse_ini_file('../../stradtest_config.ini');
+$connection = mysqli_connect('localhost', $config['username'], $config['password'], $config['dbname']);
+
+if (mysqli_connect_errno()) {
+    die("Connection failed: " . mysqli_connect_error());
+}
+mysqli_set_charset($connection, 'utf8mb4');
+
+// --- Insert 1: answers ---
+$stmt = mysqli_prepare($connection,
+    "INSERT INTO listening_answers (
+        answer_test,
+        answer_ranking,
+        answer_notes,
+        answer_form,
+        answer_secondsTaken
+    ) VALUES (?,?,?,?,?)"
+);
+
+if (!$stmt) {
+    die("Prepare failed: " . mysqli_error($connection));
+}
+
+mysqli_stmt_bind_param($stmt, 'ssssi', $testName, $rankingText, $notesJson, $formJson, $secondsTaken);
+
+if (!mysqli_stmt_execute($stmt)) {
+    echo 'Error in insert: ', mysqli_stmt_error($stmt);
+}
+mysqli_stmt_close($stmt);
+
+// --- Insert 2: unlinked feedback ---
+if ($unlinked) {
     $stmt2 = mysqli_prepare($connection,
-        "INSERT INTO survey_answers_stradtest (answer_freeComments) VALUES (?)"
+        "INSERT INTO listening_feedback (feedback_test, feedback_form) VALUES (?,?)"
     );
 
     if (!$stmt2) {
         die("Prepare failed: " . mysqli_error($connection));
     }
 
-    mysqli_stmt_bind_param($stmt2, 's', $freeComments);
+    $unlinkedJson = json_encode($unlinked, JSON_UNESCAPED_UNICODE);
+    mysqli_stmt_bind_param($stmt2, 'ss', $testName, $unlinkedJson);
 
     if (!mysqli_stmt_execute($stmt2)) {
         echo 'Error in insert: ', mysqli_stmt_error($stmt2);
     }
     mysqli_stmt_close($stmt2);
-
-    mysqli_close($connection);
-
-    // --- Show results ---
-    $pieces = explode(",", $results1);
-
-    readfile("thankyou_header.html");
-
-    echo "Your violin evaluation results from worst to best:";
-    echo "<br><br>";
-
-    $violinNames = [
-        "D00" => "Stradivari 1679 Hellier",
-        "D01" => "Stradivari 1690 Auer",
-        "D02" => "Stradivari 1692 Oliveira",
-        "D03" => "Stradivari 1701 Dushkin",
-        "D04" => "Stradivari 1707 La Cathedrale",
-        "D05" => "Stradivari 1708 Ruby",
-        "D06" => "Stradivari 1710 Vieuxtemps, Hauser",
-        "D07" => "Stradivari 1709 King Maximilian",
-        "D08" => "Stradivari 1715 Baron Knoop",
-        "D09" => "Stradivari 1722 Jupiter",
-        "D10" => "Stradivari 1723 Kiesewetter",
-        "D11" => "Stradivari 1727 Dupont",
-        "D12" => "Stradivari 1734 Willemotte",
-        "D13" => "Stradivari 1736 Muntz",
-    ];
-
-    foreach ($pieces as $value) {
-        $value = trim($value);
-        if (isset($violinNames[$value])) {
-            echo htmlspecialchars($violinNames[$value]) . "<br>";
-        }
-    }
-
-    echo "<br>";
-
-    readfile('thankyou_footer.html');
 }
+
+mysqli_close($connection);
+
+// --- Show the thank you page, with the ranking at <!-- results --> ---
+$results = '';
+foreach ($ranking as $id) {
+    $results .= htmlspecialchars($violinNames[$id]) . "<br>\n";
+}
+
+$page = file_get_contents(__DIR__ . '/tests/' . $testName . '/thankyou.html');
+echo str_replace('<!-- results -->', $results, $page);
 ?>

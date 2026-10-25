@@ -1,0 +1,35 @@
+{
+    "title": "Online violin listening test",
+    "pages": [
+        { "file": "start.html", "button": "Start the Test" },
+        { "file": "instructions.html", "button": "Begin the listening test" },
+        { "file": "ranking.html", "button": "Next page" },
+        { "file": "end.html" }
+    ],
+    "reminder": "The test consists of {samples} draggable sample columns that play audio when the mouse pointer is hovered on top of the middle parts. From the top part you can drag the samplebox and place it back in the line. To the bottom you can write notes. Your task is to place the sample columns in order from right to left based on how good you consider the samples you hear.",
+    "unlinkedFields": ["freeComments"],
+    "pointColors": [
+        "rgba(189,49,232,1)",
+        "rgba(67,139,255,1)",
+        "rgba(49,232,133,1)",
+        "rgba(232,49,140,1)",
+        "rgba(49,215,232,1)",
+        "rgba(170,120,70,1)"
+    ],
+    "samples": [
+        { "id": "D00", "name": "Stradivari 1679 Hellier", "file": "audio/a.wav", "points": [ 2, 35, 52 ] },
+        { "id": "D01", "name": "Stradivari 1690 Auer", "file": "audio/b.wav", "points": [ 0, 33, 50 ] },
+        { "id": "D02", "name": "Stradivari 1692 Oliveira", "file": "audio/c.wav", "points": [ 0, 33, 49 ] },
+        { "id": "D03", "name": "Stradivari 1701 Dushkin", "file": "audio/d.wav", "points": [ 0, 33, 50 ] },
+        { "id": "D04", "name": "Stradivari 1707 La Cathedrale", "file": "audio/e.wav", "points": [ 0, 33, 50 ] },
+        { "id": "D05", "name": "Stradivari 1708 Ruby", "file": "audio/f.wav", "points": [ 0, 33, 49 ] },
+        { "id": "D06", "name": "Stradivari 1710 Vieuxtemps, Hauser", "file": "audio/g.wav", "points": [ 0, 29, 44 ] },
+        { "id": "D07", "name": "Stradivari 1709 King Maximilian", "file": "audio/h.wav", "points": [ 0, 29, 45 ] },
+        { "id": "D08", "name": "Stradivari 1715 Baron Knoop", "file": "audio/i.wav", "points": [ 0, 29, 45 ] },
+        { "id": "D09", "name": "Stradivari 1722 Jupiter", "file": "audio/j.wav", "points": [ 0, 34, 51 ] },
+        { "id": "D10", "name": "Stradivari 1723 Kiesewetter", "file": "audio/k.wav", "points": [ 0, 29, 45 ] },
+        { "id": "D11", "name": "Stradivari 1727 Dupont", "file": "audio/l.wav", "points": [ 0, 31, 48 ] },
+        { "id": "D12", "name": "Stradivari 1734 Willemotte", "file": "audio/m.wav", "points": [ 0, 32, 49 ] },
+        { "id": "D13", "name": "Stradivari 1736 Muntz", "file": "audio/n.wav", "points": [ 0, 35, 53 ] }
+    ]
+}

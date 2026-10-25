@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <title>Listening test</title>
+        <script src="https://code.jquery.com/jquery-2.2.0.js"></script>
+	<script src="https://code.jquery.com/ui/1.11.3/jquery-ui.js"></script>
+	<script src="js/jquery.ui.touch-punch.min.js"></script>
+	<script src="js/listeningtest.js"></script>
+	<link rel="stylesheet" href="https://code.jquery.com/ui/1.11.3/themes/smoothness/jquery-ui.css">
+
+	<link rel="stylesheet" type="text/css" href="stradstyle.css">
+    </head>
+
+    <body>
+        <!-- The pages come from tests/<name>/, see js/listeningtest.js -->
+        <form id="listeningtest" action="endoftest.php" method="post">
+            <input type="hidden" name="test" id="testName">
+            <input type="hidden" name="ranking" id="ranking">
+            <input type="hidden" name="secondsTaken" id="secondsTaken">
+        </form>
+    </body>
+</html>

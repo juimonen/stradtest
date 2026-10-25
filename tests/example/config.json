@@ -1,0 +1,17 @@
+{
+    "title": "Example listening test",
+    "pages": [
+        { "file": "start.html", "button": "Start" },
+        { "file": "ranking.html", "button": "Done" },
+        { "file": "end.html" }
+    ],
+    "reminder": "Drag the {samples} columns into order, worst on the left and best on the right.",
+    "unlinkedFields": ["feedback"],
+    "pointColors": ["rgba(189,49,232,1)", "rgba(67,139,255,1)", "rgba(49,232,133,1)", "rgba(232,49,140,1)"],
+    "samples": [
+        { "id": "S1", "name": "Violin one", "file": "audio/1.wav", "points": [0, 15, 30, 45] },
+        { "id": "S2", "name": "Violin two", "file": "audio/2.wav", "points": [1, 16, 31, 46] },
+        { "id": "S3", "name": "Violin three", "file": "audio/3.wav", "points": [0, 14, 29, 44] },
+        { "id": "S4", "name": "Violin four", "file": "audio/4.wav", "points": [2, 17, 32, 47] }
+    ]
+}
